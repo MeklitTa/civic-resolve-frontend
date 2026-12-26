@@ -1,74 +1,102 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom';
 
 import { useAuth } from './context/AuthContext';
+
 import LoginPage from './pages/auth/LoginPage';
 import DashboardPlaceholder from './pages/DashboardPlaceholder';
+
+import ProtectedRoute from './components/common/ProtectedRoute';
+
+import { getDashboardPath } from './utils/roleUtils';
+import CitizenDashboard from './pages/citizen/CitizenDashboard';
+import SubmitComplaintPage from './pages/citizen/SubmitComplaintPage';
 
 function AppRoutes() {
   const { user, isAuthenticated } = useAuth();
 
   return (
     <Routes>
+
+      {/* Login */}
       <Route
         path="/login"
         element={
-          isAuthenticated
-            ? <Navigate to={`/${user?.role.toLowerCase().replace('_', '-')}`} />
+          isAuthenticated && user
+            ? <Navigate to={getDashboardPath(user.role)} replace />
             : <LoginPage />
         }
       />
 
+      {/* Citizen dashboard */}
       <Route
         path="/citizen"
         element={
-          isAuthenticated && user?.role === 'CITIZEN'
-            ? <DashboardPlaceholder />
-            : <Navigate to="/login" />
+          <ProtectedRoute allowedRoles={['CITIZEN']}>
+            <CitizenDashboard />
+          </ProtectedRoute>
         }
       />
 
+  <Route
+      path="/citizen/submit-complaint"
+      element={
+        <ProtectedRoute allowedRoles={['CITIZEN']}>
+          <SubmitComplaintPage />
+        </ProtectedRoute>
+       }
+/>
+
+      {/* Complaint officer dashboard */}
       <Route
         path="/officer"
         element={
-          isAuthenticated && user?.role === 'COMPLAINT_OFFICER'
-            ? <DashboardPlaceholder />
-            : <Navigate to="/login" />
+          <ProtectedRoute allowedRoles={['COMPLAINT_OFFICER']}>
+            <DashboardPlaceholder />
+          </ProtectedRoute>
         }
       />
 
+      {/* Department staff dashboard */}
       <Route
         path="/staff"
         element={
-          isAuthenticated && user?.role === 'DEPARTMENT_STAFF'
-            ? <DashboardPlaceholder />
-            : <Navigate to="/login" />
+          <ProtectedRoute allowedRoles={['DEPARTMENT_STAFF']}>
+            <DashboardPlaceholder />
+          </ProtectedRoute>
         }
       />
 
+      {/* Admin dashboard */}
       <Route
         path="/admin"
         element={
-          isAuthenticated && user?.role === 'ADMIN'
-            ? <DashboardPlaceholder />
-            : <Navigate to="/login" />
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <DashboardPlaceholder />
+          </ProtectedRoute>
         }
       />
 
+      {/* Home */}
       <Route
         path="/"
         element={
-          isAuthenticated
-            ? <Navigate to={
-                user?.role === 'CITIZEN' ? '/citizen' :
-                user?.role === 'COMPLAINT_OFFICER' ? '/officer' :
-                user?.role === 'DEPARTMENT_STAFF' ? '/staff' :
-                '/admin'
-              } />
-            : <Navigate to="/login" />
+          isAuthenticated && user
+            ? <Navigate to={getDashboardPath(user.role)} replace />
+            : <Navigate to="/login" replace />
         }
       />
 
-      <Route path="*" element={<Navigate to="/" />} />
+      {/* Unknown routes */}
+      <Route
+        path="*"
+        element={<Navigate to="/" replace />}
+      />
+
     </Routes>
   );
 }
