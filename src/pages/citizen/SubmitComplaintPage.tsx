@@ -1,5 +1,5 @@
 
-import { useState, type FormEvent } from 'react';
+import {useState,type FormEvent,type ChangeEvent,} from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -32,9 +32,9 @@ function SubmitComplaintPage() {
     useState<Complaint | null>(null);
 
   const handleChange = (
-    event: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >,
+  event: ChangeEvent<
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  >,
   ) => {
     const { name, value } = event.target;
 

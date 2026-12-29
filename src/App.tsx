@@ -15,6 +15,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import { getDashboardPath } from './utils/roleUtils';
 import CitizenDashboard from './pages/citizen/CitizenDashboard';
 import SubmitComplaintPage from './pages/citizen/SubmitComplaintPage';
+import MyComplaintsPage from './pages/citizen/MyComplaintsPage';
 
 function AppRoutes() {
   const { user, isAuthenticated } = useAuth();
@@ -50,6 +51,16 @@ function AppRoutes() {
         </ProtectedRoute>
        }
 />
+        {/* My complaints */}
+        <Route
+          path="/citizen/my-complaints"
+          element={
+            <ProtectedRoute allowedRoles={['CITIZEN']}>
+              <MyComplaintsPage />
+            </ProtectedRoute>
+          }
+        />
+
 
       {/* Complaint officer dashboard */}
       <Route
