@@ -31,3 +31,37 @@ export interface Complaint {
   createdAt: string;
   updatedAt: string;
 }
+
+
+
+export interface OfficerComplaint extends Complaint {
+  aiPredictedAt: string | null;
+
+  severityScore: number | null;
+  publicImpactScore: number | null;
+  safetyRiskScore: number | null;
+  priorityScore: number | null;
+
+  officerUrgency: UrgencyLevel | null;
+  officerReviewNote: string | null;
+  reviewedAt: string | null;
+
+  citizen: {
+    id: string;
+    fullName: string;
+    email: string;
+  };
+
+  assignedDepartment: {
+    id: string;
+    name: string;
+  } | null;
+}
+
+export interface PaginatedComplaintsResponse {
+  data: OfficerComplaint[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
